@@ -1,6 +1,7 @@
 ### Takt — `@vskstudio/takt-svelte`
 
 - [[Home]]
+- [[Home#widgets|Widgets]]
 
 ---
 **Ecosystem**

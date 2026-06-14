@@ -136,6 +136,57 @@ The action re-reads its parameter on every change, so a reactive `name`, `props`
 | `props` | `Record<string, string>` | no | Custom properties |
 | `revenue` | `{ amount: string; currency: string }` | no | Revenue attached to the event |
 
+## Widgets
+
+Thin wrappers over Takt's server-rendered widgets. `<TaktBadge />` is an `<img>` pointing at the badge SVG; `<TaktEmbed />` is an `<iframe>` for the embed page. Both accept `host` to target a self-hosted Takt and pass through extra attributes (`class`, `style`, …); the controlled `src` cannot be overridden.
+
+```svelte
+<script>
+  import { TaktBadge, TaktEmbed } from '@vskstudio/takt-svelte'
+</script>
+
+<TaktBadge domain="exemple.fr" variant="d" glyph="unplug" />
+<TaktEmbed domain="exemple.fr" theme="dark" />
+```
+
+### `<TaktBadge />` props
+
+| Prop | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `domain` | `string` | — | Site the badge reports stats for |
+| `variant` | `'a' \| 'b' \| 'd'` | — | Visual variant |
+| `glyph` | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'` | — | Glyph rendered on the badge |
+| `lang` | `'fr' \| 'en'` | — | Badge label language |
+| `host` | `string` | same-origin | Override the Takt host |
+| `alt` | `string` | `"takt"` | Image alt text (overridable) |
+
+`loading="lazy"` and `decoding="async"` are set by default.
+
+### `<TaktEmbed />` props
+
+| Prop | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `domain` | `string` | — | Site the embed reports stats for |
+| `theme` | `'light' \| 'dark' \| 'auto'` | — | Color theme |
+| `lang` | `'fr' \| 'en'` | — | Embed language |
+| `host` | `string` | same-origin | Override the Takt host |
+| `width` | `number` | `404` | iframe width |
+| `height` | `number` | `264` | iframe height |
+| `title` | `string` | `"takt"` | iframe title |
+
+The embed `<iframe>` is security-hardened: it is `sandbox`ed (`allow-scripts allow-same-origin`) and pinned to `referrerpolicy="strict-origin-when-cross-origin"`. Both are applied after the pass-through attributes, so a consumer cannot weaken them. `loading="lazy"` is set by default.
+
+`host` must be an absolute `http(s)` URL (validated by core, which reduces it to its origin, dropping any path or query). An empty `host` means same-origin.
+
+For raw numbers, `createStats` is re-exported from core:
+
+```ts
+import { createStats } from '@vskstudio/takt-svelte'
+
+const stats = createStats({ domain: 'exemple.fr' })
+const summary = await stats.summary({ period: '7d' })
+```
+
 ## Svelte version support
 
 Entries **A** (`<Takt />`, `useTakt()`) and **C** (`./actions`) ship as Svelte
