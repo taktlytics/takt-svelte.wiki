@@ -28,7 +28,7 @@ A thin, SSR-safe Svelte 5 layer over [`@vskstudio/takt-core`](https://www.npmjs.
 pnpm add @vskstudio/takt-svelte @vskstudio/takt-core
 ```
 
-`@vskstudio/takt-core` (`>=0.9.0`) and `svelte` (`^5.19.0`) are peer dependencies.
+`@vskstudio/takt-core` and `svelte` (`^5.19.0`) are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`.
 
 ## Choosing a style
 
@@ -99,6 +99,29 @@ before `<Takt />` has mounted, and the instance created later honours it.
 `isOptedOut()` reads localStorage, so call it in the browser (in `onMount` or an
 event handler) when the component is server-rendered.
 
+### Route redaction
+
+Since 0.8.0 (with `@vskstudio/takt-core` 0.10.0). The query string is stripped by default, but path segments are sent as they are: `/verify/abc123` leaks the token. `redactRoutes` lists the sensitive routes, and a matching path is sent as its pattern. Every other path keeps its real value, so per-page stats stay intact.
+
+```svelte
+<Takt domain="exemple.fr" redactRoutes={['/verify/[token]', '/reset/[code]', '/invoices/[id].pdf']} />
+```
+
+Patterns accept SvelteKit syntax (`[param]`, `[[optional]]`, `[...rest]`, `(group)`) as well as `:param`, `:param?`, `*` and `**`. The rule covers the page URL, same-origin referrers, file download destinations and 404 paths.
+
+For a fully private app, `routeTemplates` sends every page as its route template: `/blog/hello` becomes `/blog/[slug]`. The package does not depend on SvelteKit, so you pass the resolver yourself. In SvelteKit, read it from `page.route.id`:
+
+```svelte
+<script>
+  import { page } from '$app/state'
+  import { Takt } from '@vskstudio/takt-svelte'
+</script>
+
+<Takt domain="exemple.fr" routeTemplates routeTemplate={() => page.route.id} />
+```
+
+Route groups such as `(marketing)` in `page.route.id` are removed by core, so `/(marketing)/blog/[slug]` is sent as `/blog/[slug]`. When the resolver returns `null` (no matched route), `redactRoutes` still applies and the real path is sent otherwise. On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
+
 ### `<Takt />` props
 
 | Prop | Type | Default | Effect |
@@ -113,6 +136,9 @@ event handler) when the component is server-rendered.
 | `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
 | `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
 | `scrubUrl` | `(url: string) => string` | – | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only, not available as an element attribute |
+| `redactRoutes` | `string[]` | none | Route patterns sent as the pattern instead of the real path, e.g. `['/verify/[token]']`. See [Route redaction](#route-redaction) |
+| `routeTemplates` | `boolean` | `false` | Send every page as its route template (needs `routeTemplate`) |
+| `routeTemplate` | `() => string \| null \| undefined` | none | Returns the current route template, e.g. `() => page.route.id` in SvelteKit. Used when `routeTemplates` is on |
 
 ## B — Web component
 
@@ -128,7 +154,7 @@ import '@vskstudio/takt-svelte/element'
 
 Importing the subpath registers `<takt-analytics>` automatically; `defineTaktElement()` is also exported for explicit, guarded registration.
 
-Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
+Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off. `redact-routes` takes a comma-separated list of route patterns: `redact-routes="/verify/[token],/reset/:code"`. `routeTemplates` and `routeTemplate` have no attribute form, since the element has no router: use `<Takt />` or `init()`.
 
 ## C — Functional / actions
 
@@ -157,7 +183,7 @@ Wire init yourself and track declaratively:
 
 The action re-reads its parameter on every change, so a reactive `name`, `props`, or `revenue` is always tracked with its latest value; the click listener is removed automatically when the node is destroyed.
 
-The subpath also re-exports core's `init`, `track`, `pageview` and the consent functions `optOut`, `optIn`, `isOptedOut`. The consent functions work with or without `init()`.
+The subpath also re-exports core's `init`, `track`, `pageview` and the consent functions `optOut`, `optIn`, `isOptedOut`. The consent functions work with or without `init()`. `init()` takes the core options directly, so `redactRoutes`, `routeTemplates` and `routeTemplate` work there as on `<Takt />`.
 
 | `taktEvent` parameter | Type | Required | Effect |
 | --- | --- | --- | --- |
