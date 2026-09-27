@@ -120,7 +120,7 @@ For a fully private app, `routeTemplates` sends every page as its route template
 <Takt domain="exemple.fr" routeTemplates routeTemplate={() => page.route.id} />
 ```
 
-Route groups such as `(marketing)` in `page.route.id` are removed by core, so `/(marketing)/blog/[slug]` is sent as `/blog/[slug]`. When the resolver returns `null` (no matched route), `redactRoutes` still applies and the real path is sent otherwise. On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
+Route groups such as `(marketing)` in `page.route.id` are removed by core, so `/(marketing)/blog/[slug]` is sent as `/blog/[slug]`. When the resolver returns `null` (no matched route), `redactRoutes` still applies and the real path is sent otherwise. On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
 ### `<Takt />` props
 
@@ -255,4 +255,4 @@ floor and the latest release.
 MIT
 
 ---
-Source: [github.com/vskstudio/takt-svelte](https://github.com/vskstudio/takt-svelte) · npm [`@vskstudio/takt-svelte`](https://www.npmjs.com/package/@vskstudio/takt-svelte) · core wiki: [Takt — Vanilla JS](https://github.com/vskstudio/takt-core/wiki)
+Source: [github.com/taktlytics/takt-svelte](https://github.com/taktlytics/takt-svelte) · npm [`@vskstudio/takt-svelte`](https://www.npmjs.com/package/@vskstudio/takt-svelte) · core wiki: [Takt — Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
