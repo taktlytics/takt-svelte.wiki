@@ -128,7 +128,7 @@ import '@vskstudio/takt-svelte/element'
 
 Importing the subpath registers `<takt-analytics>` automatically; `defineTaktElement()` is also exported for explicit, guarded registration.
 
-Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array — for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
+Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
 
 ## C — Functional / actions
 
