@@ -28,7 +28,7 @@ A thin, SSR-safe Svelte 5 layer over [`@vskstudio/takt-core`](https://www.npmjs.
 pnpm add @vskstudio/takt-svelte @vskstudio/takt-core
 ```
 
-`@vskstudio/takt-core` (`>=0.2.0`) and `svelte` (`^5.19.0`) are peer dependencies.
+`@vskstudio/takt-core` (`>=0.9.0`) and `svelte` (`^5.19.0`) are peer dependencies.
 
 ## Choosing a style
 
@@ -75,6 +75,30 @@ Track custom events anywhere with `useTakt()`:
 
 `useTakt()` never throws — before `<Takt />` mounts it returns a no-op instance.
 
+Consent calls on that no-op are real: `optOut()`, `optIn()` and `isOptedOut()`
+delegate to the core module functions, which read and write the `takt_ignore`
+localStorage flag directly. A cookie banner can record the visitor's choice
+before `<Takt />` has mounted, and the instance created later honours it.
+
+### Consent
+
+`optOut`, `optIn` and `isOptedOut` are exported from the package root (and from
+`./actions`). They need no instance:
+
+```svelte
+<script>
+  import { optOut, optIn, isOptedOut } from '@vskstudio/takt-svelte'
+
+  let optedOut = $state(isOptedOut())
+</script>
+
+<button onclick={() => { optOut(); optedOut = isOptedOut() }}>Refuser la mesure</button>
+<button onclick={() => { optIn(); optedOut = isOptedOut() }}>Accepter la mesure</button>
+```
+
+`isOptedOut()` reads localStorage, so call it in the browser (in `onMount` or an
+event handler) when the component is server-rendered.
+
 ### `<Takt />` props
 
 | Prop | Type | Default | Effect |
@@ -87,6 +111,8 @@ Track custom events anywhere with `useTakt()`:
 | `respectDnt` | `boolean` | `true` | Honour Do Not Track |
 | `excludeLocalhost` | `boolean` | `true` | Skip localhost / private IPs |
 | `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
+| `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
+| `scrubUrl` | `(url: string) => string` | – | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only, not available as an element attribute |
 
 ## B — Web component
 
@@ -102,7 +128,7 @@ import '@vskstudio/takt-svelte/element'
 
 Importing the subpath registers `<takt-analytics>` automatically; `defineTaktElement()` is also exported for explicit, guarded registration.
 
-Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array — for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`.
+Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array — for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off.
 
 ## C — Functional / actions
 
@@ -130,6 +156,8 @@ Wire init yourself and track declaratively:
 ```
 
 The action re-reads its parameter on every change, so a reactive `name`, `props`, or `revenue` is always tracked with its latest value; the click listener is removed automatically when the node is destroyed.
+
+The subpath also re-exports core's `init`, `track`, `pageview` and the consent functions `optOut`, `optIn`, `isOptedOut`. The consent functions work with or without `init()`.
 
 | `taktEvent` parameter | Type | Required | Effect |
 | --- | --- | --- | --- |
