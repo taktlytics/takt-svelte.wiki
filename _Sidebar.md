@@ -1,4 +1,4 @@
-### Takt — `@vskstudio/takt-svelte`
+### Takt: `@vskstudio/takt-svelte`
 
 - [[Home]]
 - [[Home#widgets|Widgets]]

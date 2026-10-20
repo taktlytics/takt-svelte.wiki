@@ -15,12 +15,12 @@
 
 ---
 
-A thin, SSR-safe Svelte 5 layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). Built with runes; it changes nothing about the wire payload or privacy logic — it just makes the core feel native in a Svelte app.
+A thin, SSR-safe Svelte 5 layer over [`@vskstudio/takt-core`](https://www.npmjs.com/package/@vskstudio/takt-core). Built with runes; it changes nothing about the wire payload or privacy logic. It just makes the core feel native in a Svelte app.
 
-- **SSR-safe** — the browser SDK only initializes in `onMount`, so there is no server-side `window` access and no hydration mismatch.
-- **Automatic SPA pageviews** — client-side navigations are tracked out of the box.
-- **Three integration styles** — a component, a framework-agnostic web component, and a Svelte action — pick what fits.
-- **Privacy inherited from core** — Do Not Track, opt-out, localhost/private-IP exclusion, and query-string scrubbing all come from `@vskstudio/takt-core`.
+- **SSR-safe**: the browser SDK only initializes in `onMount`, so there is no server-side `window` access and no hydration mismatch.
+- **Automatic SPA pageviews**: client-side navigations are tracked out of the box.
+- **Three integration styles**: a component, a framework-agnostic web component, and a Svelte action. Pick the one that fits.
+- **Privacy inherited from core**: Do Not Track, opt-out, localhost/private-IP exclusion, and query-string scrubbing all come from `@vskstudio/takt-core`.
 
 ## Install
 
@@ -34,11 +34,11 @@ pnpm add @vskstudio/takt-svelte @vskstudio/takt-core
 
 | Style | Import | Use it when |
 | --- | --- | --- |
-| **A — Component** | `@vskstudio/takt-svelte` | You're in a Svelte / SvelteKit app and want the idiomatic path. |
-| **B — Web component** | `@vskstudio/takt-svelte/element` | You're in plain HTML or a non-Svelte framework. |
-| **C — Action** | `@vskstudio/takt-svelte/actions` | You want to wire `init()` yourself and track events declaratively. |
+| **A: Component** | `@vskstudio/takt-svelte` | You're in a Svelte / SvelteKit app and want the idiomatic path. |
+| **B: Web component** | `@vskstudio/takt-svelte/element` | You're in plain HTML or a non-Svelte framework. |
+| **C: Action** | `@vskstudio/takt-svelte/actions` | You want to wire `init()` yourself and track events declaratively. |
 
-## A — Idiomatic component
+## A: Idiomatic component
 
 Place `<Takt />` once (e.g. in `+layout.svelte`):
 
@@ -73,7 +73,7 @@ Track custom events anywhere with `useTakt()`:
 </button>
 ```
 
-`useTakt()` never throws — before `<Takt />` mounts it returns a no-op instance.
+`useTakt()` never throws. Before `<Takt />` mounts it returns a no-op instance.
 
 Consent calls on that no-op are real: `optOut()`, `optIn()` and `isOptedOut()`
 delegate to the core module functions, which read and write the `takt_ignore`
@@ -135,16 +135,16 @@ Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded
 | `spa` | `boolean` | `true` | Auto pageview on client navigation |
 | `respectDnt` | `boolean` | `true` | Honour Do Not Track |
 | `excludeLocalhost` | `boolean` | `true` | Skip localhost / private IPs |
-| `exclude` | `string[]` | — | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
+| `exclude` | `string[]` | - | Path prefixes never tracked, e.g. `['/app', '/account']` (segment-bounded, checked at send time) |
 | `debug` | `boolean` | `false` | Log each payload to the console (`console.debug`) before sending it |
-| `scrubUrl` | `(url: string) => string` | – | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only, not available as an element attribute |
+| `scrubUrl` | `(url: string) => string` | - | Transform each URL before it is sent: the page URL and the `props.url` of outbound clicks and file downloads. Function prop only, not available as an element attribute |
 | `redactRoutes` | `string[]` | none | Route patterns sent as the pattern instead of the real path, e.g. `['/verify/[token]']`. See [Route redaction](#route-redaction) |
 | `routeTemplates` | `boolean` | `false` | Send every page as its route template (needs `routeTemplate`) |
 | `routeTemplate` | `() => string \| null \| undefined` | none | Returns the current route template, e.g. `() => page.route.id` in SvelteKit. Used when `routeTemplates` is on |
 | `redactUndecodablePaths` | `boolean` | `true` | Send an undecodable path as `/[redacted]`. `false` decodes it leniently. Since 0.10.0. |
 | `track404` | `boolean` | `false` | Report 404 pages. |
 
-## B — Web component
+## B: Web component
 
 For plain HTML or non-Svelte frameworks:
 
@@ -160,7 +160,7 @@ Importing the subpath registers `<takt-analytics>` automatically; `defineTaktEle
 
 Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off. `redact-routes` takes a comma-separated list of route patterns: `redact-routes="/verify/[token],/reset/:code"`. `routeTemplates` and `routeTemplate` have no attribute form, since the element has no router: use `<Takt />` or `init()`. `file-extensions` (comma-separated) restricts `files` to those extensions, and `redact-undecodable-paths="false"` decodes undecodable paths leniently.
 
-## C — Functional / actions
+## C: Functional / actions
 
 Wire init yourself and track declaratively:
 
@@ -212,10 +212,10 @@ Thin wrappers over Takt's server-rendered widgets. `<TaktBadge />` is an `<img>`
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `domain` | `string` | — | Site the badge reports stats for |
-| `variant` | `'a' \| 'b' \| 'd'` | — | Visual variant |
-| `glyph` | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'` | — | Glyph rendered on the badge |
-| `lang` | `'fr' \| 'en'` | — | Badge label language |
+| `domain` | `string` | - | Site the badge reports stats for |
+| `variant` | `'a' \| 'b' \| 'd'` | - | Visual variant |
+| `glyph` | `'unplug' \| 'dash' \| 'off' \| 'eyeoff'` | - | Glyph rendered on the badge |
+| `lang` | `'fr' \| 'en'` | - | Badge label language |
 | `host` | `string` | same-origin | Override the Takt host |
 | `alt` | `string` | `"takt"` | Image alt text (overridable) |
 
@@ -225,9 +225,9 @@ Thin wrappers over Takt's server-rendered widgets. `<TaktBadge />` is an `<img>`
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
-| `domain` | `string` | — | Site the embed reports stats for |
-| `theme` | `'light' \| 'dark' \| 'auto'` | — | Color theme |
-| `lang` | `'fr' \| 'en'` | — | Embed language |
+| `domain` | `string` | - | Site the embed reports stats for |
+| `theme` | `'light' \| 'dark' \| 'auto'` | - | Color theme |
+| `lang` | `'fr' \| 'en'` | - | Embed language |
 | `host` | `string` | same-origin | Override the Takt host |
 | `width` | `number` | `404` | iframe width |
 | `height` | `number` | `264` | iframe height |
@@ -259,4 +259,4 @@ floor and the latest release.
 MIT
 
 ---
-Source: [github.com/taktlytics/takt-svelte](https://github.com/taktlytics/takt-svelte) · npm [`@vskstudio/takt-svelte`](https://www.npmjs.com/package/@vskstudio/takt-svelte) · core wiki: [Takt — Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
+Source: [github.com/taktlytics/takt-svelte](https://github.com/taktlytics/takt-svelte) · npm [`@vskstudio/takt-svelte`](https://www.npmjs.com/package/@vskstudio/takt-svelte) · core wiki: [Takt: Vanilla JS](https://github.com/taktlytics/takt-core/wiki)
