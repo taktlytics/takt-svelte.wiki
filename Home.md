@@ -28,7 +28,7 @@ A thin, SSR-safe Svelte 5 layer over [`@vskstudio/takt-core`](https://www.npmjs.
 pnpm add @vskstudio/takt-svelte @vskstudio/takt-core
 ```
 
-`@vskstudio/takt-core` and `svelte` (`^5.19.0`) are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`.
+`@vskstudio/takt-core` and `svelte` (`^5.19.0`) are peer dependencies. Since 0.8.0 (route redaction), the core peer is `>=0.10.0`; earlier releases accept `>=0.9.0`. Since 0.10.0, the core peer is `>=0.12.1`.
 
 ## Choosing a style
 
@@ -122,6 +122,8 @@ For a fully private app, `routeTemplates` sends every page as its route template
 
 Route groups such as `(marketing)` in `page.route.id` are removed by core, so `/(marketing)/blog/[slug]` is sent as `/blog/[slug]`. When the resolver returns `null` (no matched route), `redactRoutes` still applies and the real path is sent otherwise. On a public site this mode merges every article into one row, so prefer `redactRoutes` there. The CDN snippet does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
+Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded, such as one with a malformed percent escape, is sent as `/[redacted]` by default, since the raw value may hide a secret. Pass `redactUndecodablePaths={false}` to decode it leniently instead.
+
 ### `<Takt />` props
 
 | Prop | Type | Default | Effect |
@@ -139,6 +141,8 @@ Route groups such as `(marketing)` in `page.route.id` are removed by core, so `/
 | `redactRoutes` | `string[]` | none | Route patterns sent as the pattern instead of the real path, e.g. `['/verify/[token]']`. See [Route redaction](#route-redaction) |
 | `routeTemplates` | `boolean` | `false` | Send every page as its route template (needs `routeTemplate`) |
 | `routeTemplate` | `() => string \| null \| undefined` | none | Returns the current route template, e.g. `() => page.route.id` in SvelteKit. Used when `routeTemplates` is on |
+| `redactUndecodablePaths` | `boolean` | `true` | Send an undecodable path as `/[redacted]`. `false` decodes it leniently. Since 0.10.0. |
+| `track404` | `boolean` | `false` | Report 404 pages. |
 
 ## B — Web component
 
@@ -154,7 +158,7 @@ import '@vskstudio/takt-svelte/element'
 
 Importing the subpath registers `<takt-analytics>` automatically; `defineTaktElement()` is also exported for explicit, guarded registration.
 
-Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off. `redact-routes` takes a comma-separated list of route patterns: `redact-routes="/verify/[token],/reset/:code"`. `routeTemplates` and `routeTemplate` have no attribute form, since the element has no router: use `<Takt />` or `init()`.
+Attributes mirror the `<Takt />` props, with two differences: `files` is boolean-only (the element can't take an extension array, so for a custom list use `<Takt />` or the actions API), and the privacy flags (`spa`, `respectDnt`, `excludeLocalhost`) default to `true` and are opted out with the explicit string value `"false"` (e.g. `spa="false"`). `exclude` accepts a comma-separated list of path prefixes: `exclude="/app,/account"`. The `debug` attribute enables debug logging when present; `debug="false"` forces it back off. `redact-routes` takes a comma-separated list of route patterns: `redact-routes="/verify/[token],/reset/:code"`. `routeTemplates` and `routeTemplate` have no attribute form, since the element has no router: use `<Takt />` or `init()`. `file-extensions` (comma-separated) restricts `files` to those extensions, and `redact-undecodable-paths="false"` decodes undecodable paths leniently.
 
 ## C — Functional / actions
 
